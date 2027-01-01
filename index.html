@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>후튜브</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --bg:#0e1220; --panel:#161b2e; --panel2:#1e2440; --line:#2a3150; --text:#eef1ff; --muted:#9aa3c7; --a1:#2ee6a6; --a2:#7c5cff; }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; overflow-x: hidden; width: 100%; }
+  button, input, textarea { font-family: inherit; }
+  .grad { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+
+  header { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: rgba(14,18,32,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .menu-btn { width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: none; color: var(--text); font-size: 20px; cursor: pointer; }
+  .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; flex: 0 0 auto; }
+  .brand-svg { flex: 0 0 auto; }
+  .brand-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; transform: rotate(-6deg); }
+  .brand-icon::after { content: ''; border-left: 12px solid #0e1220; border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 4px; }
+  .brand-name { font-size: 22px; font-weight: 900; letter-spacing: -1px; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .search { flex: 1; min-width: 0; max-width: 560px; margin: 0 auto; display: flex; }
+  .search input { flex: 1; min-width: 0; height: 40px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 20px 0 0 20px; padding: 0 16px; font-size: 16px; outline: 0; }
+  .search input:focus { border-color: var(--a2); }
+  .search button { width: 56px; border: 1px solid var(--line); border-left: 0; background: var(--panel2); color: var(--text); border-radius: 0 20px 20px 0; cursor: pointer; }
+  .icon-btn { width: 38px; height: 38px; flex: 0 0 auto; border: 0; border-radius: 50%; background: var(--panel2); color: var(--text); cursor: pointer; font-size: 16px; }
+  .me { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #0e1220; }
+
+  .layout { display: flex; width: 100%; }
+  aside { width: 210px; flex: 0 0 auto; padding: 12px 10px; position: sticky; top: 61px; height: calc(100vh - 61px); overflow-y: auto; border-right: 1px solid var(--line); }
+  aside.hide { display: none; }
+  .side-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; font-size: 14px; cursor: pointer; color: var(--muted); }
+  .side-item:hover, .side-item.active { background: var(--panel2); color: var(--text); }
+  .side-item.active { font-weight: 700; }
+  .side-title { font-size: 12px; color: var(--muted); padding: 16px 14px 6px; letter-spacing: 1px; }
+
+  main { flex: 1; min-width: 0; padding: 16px 22px 60px; }
+  .chips { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 14px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 8px 16px; border-radius: 18px; font-size: 13px; cursor: pointer; }
+  .chip.active { background: linear-gradient(135deg, var(--a1), var(--a2)); color: #0e1220; border-color: transparent; font-weight: 800; }
+  .sec-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 26px 16px; }
+  .card { cursor: pointer; min-width: 0; }
+  .thumb { position: relative; width: 100%; padding-top: 56.25%; border-radius: 14px; overflow: hidden; background: var(--panel2); }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.78); padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .card-meta { display: flex; gap: 12px; margin-top: 12px; }
+  .ch-avatar { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; color: #0e1220; }
+  .card-title { font-size: 15px; font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  .card-sub { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--muted); line-height: 1.8; }
+  .err { background: #2a1c26; border: 1px solid #5b2b3c; color: #ffb3c1; border-radius: 12px; padding: 16px; font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+  .loading { padding: 50px; text-align: center; color: var(--muted); }
+
+  .watch { display: none; gap: 26px; }
+  .watch.show { display: flex; }
+  .watch-main { flex: 1; min-width: 0; }
+  .player-box { width: 100%; border-radius: 16px; overflow: hidden; background: #000; }
+  #ytWrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+  #ytWrap iframe, #ytWrap #ytPlayer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+  .w-title { font-size: 20px; font-weight: 800; margin: 14px 0 12px; line-height: 1.4; word-break: break-word; }
+  .w-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .w-ch { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .w-ch b { display: block; font-size: 15px; }
+  .w-ch small { color: var(--muted); font-size: 12px; }
+  .btn { border: 0; cursor: pointer; border-radius: 20px; padding: 9px 18px; font-size: 14px; font-weight: 700; background: var(--panel2); color: var(--text); }
+  .btn.sub { background: #fff; color: #0e1220; }
+  .btn.sub.on { background: var(--panel2); color: var(--text); }
+  .btn.on { background: linear-gradient(135deg, var(--a1), var(--a2)); color: #0e1220; }
+  .w-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .desc { margin-top: 16px; background: var(--panel); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.7; word-break: break-word; }
+  .desc .st { font-weight: 800; margin-bottom: 6px; }
+  .comments { margin-top: 24px; }
+  .comments h3 { font-size: 17px; margin-bottom: 16px; }
+  .c-form { display: flex; gap: 10px; margin-bottom: 22px; align-items: flex-start; }
+  .c-form textarea { flex: 1; min-width: 0; min-height: 44px; resize: vertical; border: 0; border-bottom: 2px solid var(--line); background: transparent; color: var(--text); font-size: 16px; padding: 8px 2px; outline: 0; }
+  .c-item { display: flex; gap: 12px; margin-bottom: 18px; }
+  .c-item .who { font-size: 13px; font-weight: 700; }
+  .c-item .who small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .c-item p { font-size: 14px; line-height: 1.6; margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+  .related { width: 380px; flex: 0 0 auto; min-width: 0; }
+  .related h4 { margin-bottom: 12px; font-size: 15px; }
+  .r-item { display: flex; gap: 10px; margin-bottom: 14px; cursor: pointer; }
+  .r-item .thumb { width: 168px; padding-top: 94.5px; flex: 0 0 auto; border-radius: 10px; }
+  .r-item .card-title { font-size: 14px; }
+  .toggle-auto { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+
+  .modal { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.show { display: flex; }
+  .modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; width: min(460px, 100%); padding: 22px; max-height: 90vh; overflow-y: auto; }
+  .modal-box h3 { font-size: 18px; margin-bottom: 10px; }
+  .modal-box p, .modal-box li { font-size: 13px; line-height: 1.7; color: var(--muted); }
+  .modal-box ol { padding-left: 18px; margin: 10px 0 14px; }
+  .modal-box a { color: var(--a1); }
+  .modal-box input { width: 100%; height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 10px; padding: 0 12px; font-size: 16px; outline: 0; margin-bottom: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  @media (max-width: 1000px) { .watch.show { flex-direction: column; gap: 18px; } .related { width: 100%; } }
+  @media (max-width: 760px) {
+    header { flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
+    .brand-name { display: block; font-size: 20px; }
+    .search { order: 5; flex: 1 0 100%; max-width: none; margin: 0; }
+    .me { margin-left: auto; }
+    aside { position: fixed; left: 0; top: 0; bottom: 0; height: 100%; z-index: 90; width: 240px; padding-top: 70px; background: var(--bg); box-shadow: 8px 0 30px rgba(0,0,0,.6); }
+    main { padding: 0 0 50px; }
+    #homeView { padding: 12px 12px 0; }
+    .grid { grid-template-columns: 1fr; gap: 22px; }
+    .thumb { border-radius: 12px; }
+    .watch-main > *:not(.player-box) { margin-left: 12px; margin-right: 12px; }
+    .watch-main > .player-box { border-radius: 0; margin: 0; }
+    .watch-main > .w-title { margin-top: 12px; }
+    .related { padding: 0 12px; }
+    .r-item .thumb { width: 140px; padding-top: 78.75px; }
+    .btn { padding: 8px 14px; font-size: 13px; }
+    .w-actions { margin-left: 0; }
+  }
+
+  .acct { position: relative; flex: 0 0 auto; margin-left: auto; }
+  .login-btn { border: 1px solid var(--line); background: transparent; color: var(--a1); border-radius: 18px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .avatar-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; color: #0e1220; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .acct-menu { position: absolute; right: 0; top: 46px; width: 240px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-align: center; display: none; box-shadow: 0 12px 40px rgba(0,0,0,.5); z-index: 120; }
+  .acct-menu.show { display: block; }
+  .acct-menu .big { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; color: #0e1220; font-size: 24px; font-weight: 800; }
+  .acct-menu b { display: block; font-size: 16px; }
+  .acct-menu small { display: block; color: var(--muted); margin: 3px 0 14px; }
+  .acct-menu button { width: 100%; }
+  .login-err { color: #ff8a9b; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+  @media (max-width: 760px) { .acct { margin-left: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="menu-btn" onclick="toggleSide()">☰</button>
+  <div class="brand" onclick="goHome()"><svg class="brand-svg" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6a6"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs>
+      <path d="M20 2 L35 10.5 V29.5 L20 38 L5 29.5 V10.5 Z" fill="url(#lg)"/>
+      <path d="M16 13 L28 20 L16 27 Z" fill="#0e1220"/>
+      <circle cx="31" cy="9" r="3.2" fill="#fff"/>
+    </svg><div class="brand-name">후튜브</div></div>
+  <form class="search" id="searchForm">
+    <input id="q" type="search" placeholder="후튜브 검색" autocomplete="off" enterkeyhint="search">
+    <button type="submit">🔍</button>
+  </form>
+  <button class="icon-btn" title="설정" onclick="openSettings()">⚙</button>
+  <div class="acct" id="acct"></div>
+</header>
+
+<div class="layout">
+  <aside id="side">
+    <div class="side-item active" data-nav="home" onclick="navTo('home')">🏠 홈</div>
+    <div class="side-item" data-nav="liked" onclick="navTo('liked')">👍 좋아요 표시한 영상</div>
+    <div class="side-item" data-nav="history" onclick="navTo('history')">🕘 시청 기록</div>
+    <div class="side-title">설정</div>
+    <div class="side-item" onclick="openSettings()">🔑 검색 API 키</div>
+  </aside>
+
+  <main>
+    <section id="homeView">
+      <div class="chips" id="chips"></div>
+      <div class="sec-title" id="secTitle"></div>
+      <div id="msg"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="watch" id="watchView">
+      <div class="watch-main">
+        <div class="player-box"><div id="ytWrap"><div id="ytPlayer"></div></div></div>
+        <div class="w-title" id="wTitle"></div>
+        <div class="w-row">
+          <div class="w-ch"><div id="wAvatarBox"></div><div><b id="wChannel"></b><small id="wSubs"></small></div></div>
+          <button class="btn sub" id="subBtn" onclick="toggleSub()">구독</button>
+          <div class="w-actions">
+            <button class="btn" id="likeBtn" onclick="toggleLike()">👍 좋아요</button>
+            <button class="btn" onclick="share()">↗ 공유</button>
+          </div>
+        </div>
+        <div class="desc"><div class="st" id="wStats"></div><div id="wDesc"></div></div>
+        <div class="comments">
+          <h3>댓글 <span id="cCount">0</span>개</h3>
+          <div class="c-form">
+            <div class="ch-avatar grad" id="cMe">H</div>
+            <textarea id="cText" placeholder="댓글 추가..."></textarea>
+            <button class="btn on" onclick="addComment()">등록</button>
+          </div>
+          <div id="cList"></div>
+        </div>
+      </div>
+      <div class="related">
+        <label class="toggle-auto"><input type="checkbox" id="autoNext" checked> 자동 재생 (다음 영상)</label>
+        <h4>다음 영상</h4>
+        <div id="relList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="settings" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-box">
+    <h3>유튜브 검색 설정 (선택)</h3>
+    <p>키 없이도 공개 검색 서버로 검색을 시도합니다. 서버가 닫혀 있을 때를 대비해 YouTube Data API 키를 넣어 두면 항상 안정적으로 검색됩니다. 키는 이 브라우저에만 저장됩니다.</p>
+    <ol>
+      <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>에서 프로젝트를 만듭니다.</li>
+      <li>API 라이브러리에서 <b>YouTube Data API v3</b>를 사용 설정합니다.</li>
+      <li>사용자 인증 정보에서 <b>API 키</b>를 만들고 복사합니다.</li>
+      <li>키 제한에서 이 사이트 주소만 허용하면 안전합니다.</li>
+    </ol>
+    <input id="keyInput" type="text" placeholder="API 키 붙여넣기" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeSettings()">취소</button>
+      <button class="btn on" onclick="saveKey()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="modal-box">
+    <h3>후튜브 로그인</h3>
+    <p style="margin-bottom:14px">로그인하면 좋아요, 구독, 시청 기록이 계정별로 저장되고 댓글을 쓸 수 있습니다.</p>
+    <form id="loginForm" autocomplete="off">
+      <input id="lgId" type="text" placeholder="아이디" autocomplete="username">
+      <input id="lgPw" type="password" placeholder="비밀번호" autocomplete="current-password">
+      <div class="login-err" id="lgErr"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeLogin()">취소</button>
+        <button type="submit" class="btn on">로그인</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+const DEFAULT_KEY = 'AIzaSyDqvoyWNGlSej6a72giSDGGk7W3-U8AFnU';
+const LIB = [
+  { yt: 'YE7VzlLtp-4', title: 'Big Buck Bunny', ch: 'Blender', dur: '9:57', year: 2008, cat: '애니메이션', desc: '마음이 누구보다 큰 거대한 토끼의 이야기. Blender Foundation이 공개한 오픈 무비입니다.' },
+  { yt: 'eRsGyueVLvQ', title: 'Sintel - Open Movie by Blender Foundation', ch: 'Blender', dur: '14:48', year: 2010, cat: '애니메이션', desc: 'Blender Foundation이 제작한 독립 단편 애니메이션 Sintel 입니다.' },
+  { yt: 'R6MlUcmOul8', title: 'Tears of Steel - Blender VFX Open Movie', ch: 'Blender', dur: '12:14', year: 2012, cat: '영화', desc: '암스테르담을 배경으로 한 실사와 CG가 결합된 SF 단편 영화입니다.' },
+  { yt: '41hv2tW5Lc4', title: 'Tears of Steel - 4K version', ch: 'Blender', dur: '12:14', year: 2013, cat: '영화', desc: 'Tears of Steel을 4K로 다시 렌더링한 버전입니다.' },
+  { yt: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K', ch: 'Blender', dur: '10:35', year: 2014, cat: '애니메이션', desc: '고프레임 UHD로 다시 만든 Big Buck Bunny 입니다.' }
+];
+const REG = {};
+LIB.forEach(v => REG[v.yt] = v);
+
+const CATS = ['전체', '애니메이션', '영화'];
+const COLORS = ['#2ee6a6', '#ffb547', '#ff7ab6', '#7cc4ff', '#c4a1ff'];
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('hootube_' + k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { localStorage.setItem('hootube_' + k, JSON.stringify(v)); },
+  getU(k, d) { return this.get(k + '@' + me, d); },
+  setU(k, v) { this.set(k + '@' + me, v); }
+};
+let cat = '전체', nav = 'home', mode = 'home', results = [], query = '', current = null;
+const ACCOUNTS = { '후이': '1234', '강뼈': '1234', '율무차': '1234', '시장': '1234' };
+let me = localStorage.getItem('hoogle_user') || '';
+if (!ACCOUNTS[me]) me = '';
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function decode(s) { const t = document.createElement('textarea'); t.innerHTML = s || ''; return t.value; }
+function colorFor(n) { let s = 0; for (const c of String(n)) s += c.charCodeAt(0); return COLORS[s % COLORS.length]; }
+function avatar(name) { return `<div class="ch-avatar" style="background:${colorFor(name)}">${esc(String(name)[0] || '?')}</div>`; }
+function fmtViews(n) { n = +n; if (!n) return ''; return n >= 100000000 ? (n / 100000000).toFixed(1) + '억회' : n >= 10000 ? (n / 10000).toFixed(1).replace('.0', '') + '만회' : n.toLocaleString() + '회'; }
+function parseDur(iso) {
+  const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || ''); if (!m) return '';
+  const h = +m[1] || 0, mi = +m[2] || 0, s = +m[3] || 0;
+  return h ? `${h}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${mi}:${String(s).padStart(2,'0')}`;
+}
+function sub(v) { return [v.ch, fmtViews(v.views), v.year ? v.year + '년' : ''].filter(Boolean).join(' · '); }
+
+function cardHTML(v) {
+  return `<div class="card" onclick="openVideo('${v.yt}')">
+    <div class="thumb"><img src="https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg" alt="" loading="lazy">${v.dur ? `<span class="dur">${v.dur}</span>` : ''}</div>
+    <div class="card-meta">${avatar(v.ch)}<div style="min-width:0"><div class="card-title">${esc(v.title)}</div><div class="card-sub">${esc(sub(v))}</div></div></div></div>`;
+}
+
+function listForView() {
+  if (mode === 'search') return results;
+  if (nav === 'liked') return store.getU('likes', []);
+  if (nav === 'history') return store.getU('history', []);
+  return cat === '전체' ? LIB : LIB.filter(v => v.cat === cat);
+}
+
+function renderHome() {
+  const showChips = mode === 'home' && nav === 'home';
+  $('chips').style.display = showChips ? '' : 'none';
+  $('chips').innerHTML = CATS.map(c => `<button class="chip ${c === cat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join('');
+  $('secTitle').textContent = mode === 'search' ? `“${query}” 검색 결과` : nav === 'liked' ? '좋아요 표시한 영상' : nav === 'history' ? '시청 기록' : '추천 영상';
+  const list = listForView();
+  list.forEach(v => REG[v.yt] = REG[v.yt] || v);
+  $('grid').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty" style="grid-column:1/-1">표시할 영상이 없습니다.</div>';
+}
+function setCat(c) { cat = c; renderHome(); }
+function navTo(n) {
+  nav = n; mode = 'home'; cat = '전체'; query = ''; $('q').value = '';
+  document.querySelectorAll('[data-nav]').forEach(e => e.classList.toggle('active', e.dataset.nav === n));
+  if (innerWidth <= 760) $('side').classList.add('hide');
+  goHome(false);
+}
+function goHome(reset = true) {
+  if (reset) { nav = 'home'; mode = 'home'; cat = '전체'; query = ''; $('q').value = ''; document.querySelectorAll('[data-nav]').forEach(e => e.classList.toggle('active', e.dataset.nav === 'home')); }
+  stopYT();
+  $('watchView').classList.remove('show');
+  $('homeView').style.display = '';
+  $('msg').innerHTML = '';
+  history.replaceState(null, '', location.pathname);
+  renderHome(); window.scrollTo(0, 0);
+}
+function toggleSide() { $('side').classList.toggle('hide'); }
+
+function getKey() { return localStorage.getItem('hootube_key') || DEFAULT_KEY; }
+function openSettings() { $('keyInput').value = getKey(); $('settings').classList.add('show'); }
+function closeSettings() { $('settings').classList.remove('show'); }
+function saveKey() {
+  localStorage.setItem('hootube_key', $('keyInput').value.trim());
+  closeSettings();
+  if (query) doSearch(query);
+}
+
+$('searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('q').value.trim(); if (!q) return;
+  $('q').blur();
+  doSearch(q);
+});
+
+function withTimeout(url, ms = 7000) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  return fetch(url, { signal: c.signal }).finally(() => clearTimeout(t));
+}
+
+async function searchByKey(q, key) {
+  const sp = new URLSearchParams({ part: 'snippet', type: 'video', maxResults: '24', q, key, videoEmbeddable: 'true', regionCode: 'KR', relevanceLanguage: 'ko', safeSearch: 'moderate' });
+  const r = await withTimeout('https://www.googleapis.com/youtube/v3/search?' + sp);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error && j.error.message ? j.error.message : 'API 오류');
+  const items = (j.items || []).filter(i => i.id && i.id.videoId);
+  let details = {};
+  if (items.length) {
+    const dp = new URLSearchParams({ part: 'contentDetails,statistics', id: items.map(i => i.id.videoId).join(','), key });
+    try { const dr = await withTimeout('https://www.googleapis.com/youtube/v3/videos?' + dp); const dj = await dr.json(); (dj.items || []).forEach(d => details[d.id] = d); } catch (e) {}
+  }
+  return items.map(i => {
+    const d = details[i.id.videoId] || {};
+    return { yt: i.id.videoId, title: decode(i.snippet.title), ch: decode(i.snippet.channelTitle), year: new Date(i.snippet.publishedAt).getFullYear(),
+             dur: d.contentDetails ? parseDur(d.contentDetails.duration) : '', views: d.statistics ? d.statistics.viewCount : 0, cat: '검색', desc: decode(i.snippet.description) };
+  });
+}
+
+function secToDur(s) { s = +s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return h ? `${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}` : `${m}:${String(ss).padStart(2,'0')}`; }
+
+let instCache = null;
+async function getInstances() {
+  if (instCache) return instCache;
+  const inv = [], piped = ['https://pipedapi.kavin.rocks', 'https://api.piped.yt'];
+  try {
+    const r = await withTimeout('https://api.invidious.io/instances.json?sort_by=type,health', 6000);
+    const list = await r.json();
+    list.forEach(([name, o]) => { if (o && o.type === 'https' && o.api === true && o.cors === true && o.uri) inv.push(o.uri.replace(/\/$/, '')); });
+  } catch (e) {}
+  instCache = { inv: inv.slice(0, 6), piped };
+  return instCache;
+}
+
+async function searchKeyless(q) {
+  const { inv, piped } = await getInstances();
+  for (const base of inv) {
+    try {
+      const r = await withTimeout(`${base}/api/v1/search?q=${encodeURIComponent(q)}&type=video&region=KR`, 7000);
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (!Array.isArray(j) || !j.length) continue;
+      return j.filter(v => v.videoId).slice(0, 24).map(v => ({ yt: v.videoId, title: v.title, ch: v.author || 'YouTube', year: v.published ? new Date(v.published * 1000).getFullYear() : '', dur: secToDur(v.lengthSeconds), views: v.viewCount || 0, cat: '검색', desc: v.description || '' }));
+    } catch (e) {}
+  }
+  for (const base of piped) {
+    try {
+      const r = await withTimeout(`${base}/search?q=${encodeURIComponent(q)}&filter=videos`, 7000);
+      if (!r.ok) continue;
+      const j = await r.json();
+      const items = (j.items || []).filter(v => v.url && v.url.includes('v='));
+      if (!items.length) continue;
+      return items.slice(0, 24).map(v => ({ yt: v.url.split('v=')[1].split('&')[0], title: v.title, ch: v.uploaderName || 'YouTube', year: v.uploaded ? new Date(v.uploaded).getFullYear() : '', dur: secToDur(v.duration), views: v.views || 0, cat: '검색', desc: v.shortDescription || '' }));
+    } catch (e) {}
+  }
+  throw new Error('지금 연결할 수 있는 공개 검색 서버가 없습니다.');
+}
+
+async function doSearch(q) {
+  query = q; mode = 'search'; nav = 'home';
+  document.querySelectorAll('[data-nav]').forEach(e => e.classList.remove('active'));
+  stopYT();
+  $('watchView').classList.remove('show'); $('homeView').style.display = '';
+  history.replaceState(null, '', location.pathname);
+  $('msg').innerHTML = ''; $('chips').style.display = 'none'; $('secTitle').textContent = `“${q}” 검색 중...`;
+  $('grid').innerHTML = '<div class="loading" style="grid-column:1/-1">불러오는 중...</div>';
+  const key = getKey();
+  let list = null, keyErr = '';
+  if (key) { try { list = await searchByKey(q, key); } catch (e) { keyErr = e.message; } }
+  if (!list) {
+    try { list = await searchKeyless(q); }
+    catch (e) {
+      results = []; renderHome(); $('grid').innerHTML = '';
+      $('msg').innerHTML = `<div class="err">${esc(keyErr ? 'API 키 검색 실패: ' + keyErr : e.message)}<br>무료 공개 서버는 자주 닫힙니다. 안정적으로 쓰려면 오른쪽 위 ⚙에서 YouTube API 키를 입력하세요.</div>`;
+      return;
+    }
+  }
+  results = list; results.forEach(v => REG[v.yt] = v);
+  renderHome();
+  if (!results.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">검색 결과가 없습니다.</div>';
+}
+
+async function openVideo(yt) {
+  let v = REG[yt];
+  if (!v) {
+    v = { yt, title: '유튜브 영상', ch: 'YouTube', year: '', dur: '', cat: '', desc: '' };
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + yt));
+      if (r.ok) { const j = await r.json(); v.title = j.title; v.ch = j.author_name; }
+    } catch (e) {}
+    REG[yt] = v;
+  }
+  current = v;
+  $('homeView').style.display = 'none';
+  $('watchView').classList.add('show');
+  loadYT(v.yt);
+  $('wTitle').textContent = v.title;
+  $('wAvatarBox').innerHTML = avatar(v.ch);
+  $('wChannel').textContent = v.ch;
+  $('wSubs').textContent = fmtViews(v.views) ? '조회수 ' + fmtViews(v.views) : 'YouTube';
+  $('wStats').textContent = [v.year ? v.year + '년' : '', v.dur].filter(Boolean).join(' · ') || '유튜브 영상';
+  $('wDesc').textContent = v.desc || '';
+  if (me) { let hist = store.getU('history', []).filter(x => x.yt !== yt); hist.unshift(v); store.setU('history', hist.slice(0, 30)); }
+  renderActions(); renderComments(); renderRelated();
+  history.replaceState(null, '', '#v=' + yt);
+  window.scrollTo(0, 0);
+}
+
+function renderActions() {
+  const on = store.getU('subs', []).includes(current.ch), like = store.getU('likes', []).some(x => x.yt === current.yt);
+  $('subBtn').textContent = on ? '구독중 ✓' : '구독'; $('subBtn').classList.toggle('on', on);
+  $('likeBtn').classList.toggle('on', like); $('likeBtn').textContent = like ? '👍 좋아요 취소' : '👍 좋아요';
+}
+function toggleSub() {
+  if (!me) return needLogin();
+  let s = store.getU('subs', []); s = s.includes(current.ch) ? s.filter(x => x !== current.ch) : s.concat(current.ch);
+  store.setU('subs', s); renderActions();
+}
+function toggleLike() {
+  if (!me) return needLogin();
+  let l = store.getU('likes', []); l = l.some(x => x.yt === current.yt) ? l.filter(x => x.yt !== current.yt) : l.concat(current);
+  store.setU('likes', l); renderActions();
+}
+function share() {
+  const url = location.href.split('#')[0] + '#v=' + current.yt;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => alert('링크를 복사했습니다.')).catch(() => prompt('링크를 복사하세요', url));
+}
+
+function renderComments() {
+  $('cText').placeholder = me ? '댓글 추가...' : '로그인 후 댓글을 쓸 수 있습니다';
+  const list = (store.get('comments', {})[current.yt]) || [];
+  $('cCount').textContent = list.length;
+  $('cList').innerHTML = list.length ? list.slice().reverse().map(c =>
+    `<div class="c-item">${avatar(c.name)}<div style="min-width:0"><div class="who">${esc(c.name)}<small>${new Date(c.t).toLocaleDateString('ko-KR')}</small></div><p>${esc(c.text)}</p></div></div>`
+  ).join('') : '<div class="empty" style="padding:20px">첫 번째 댓글을 남겨 보세요.</div>';
+}
+function addComment() {
+  if (!me) return needLogin();
+  const text = $('cText').value.trim(); if (!text) return;
+  const all = store.get('comments', {}); (all[current.yt] = all[current.yt] || []).push({ name: me, text, t: Date.now() });
+  store.set('comments', all); $('cText').value = ''; renderComments();
+}
+function relatedPool() { return (mode === 'search' && results.length) ? results : LIB; }
+function renderRelated() {
+  $('relList').innerHTML = relatedPool().filter(v => v.yt !== current.yt).map(v =>
+    `<div class="r-item" onclick="openVideo('${v.yt}')"><div class="thumb"><img src="https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg" alt="" loading="lazy">${v.dur ? `<span class="dur">${v.dur}</span>` : ''}</div>
+     <div style="min-width:0"><div class="card-title">${esc(v.title)}</div><div class="card-sub">${esc(v.ch)}<br>${esc(fmtViews(v.views) || (v.year ? v.year + '년' : ''))}</div></div></div>`).join('');
+}
+
+let ytPlayer = null, ytReady = false, pendingId = null;
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady = function () {
+  ytPlayer = new YT.Player('ytPlayer', {
+    width: '100%', height: '100%', playerVars: { rel: 0, playsinline: 1 },
+    events: {
+      onReady: () => { ytReady = true; if (pendingId) { ytPlayer.loadVideoById(pendingId); pendingId = null; } },
+      onStateChange: e => { if (e.data === 0) playNext(); }
+    }
+  });
+};
+function loadYT(id) { if (ytReady) ytPlayer.loadVideoById(id); else pendingId = id; }
+function stopYT() { pendingId = null; if (ytReady) { try { ytPlayer.stopVideo(); } catch (e) {} } }
+function playNext() {
+  if (!$('autoNext').checked || !current) return;
+  const pool = relatedPool(); const idx = pool.findIndex(v => v.yt === current.yt);
+  const next = pool[(idx + 1) % pool.length]; if (next) openVideo(next.yt);
+}
+
+
+let afterLogin = null;
+function needLogin() { openLogin(); }
+function openLogin(cb) { afterLogin = cb || null; $('lgErr').textContent = ''; $('lgId').value = ''; $('lgPw').value = ''; $('loginModal').classList.add('show'); setTimeout(() => $('lgId').focus(), 50); }
+function closeLogin() { $('loginModal').classList.remove('show'); afterLogin = null; }
+function logout() { me = ''; localStorage.removeItem('hoogle_user'); renderAcct(); refreshAll(); }
+function refreshAll() {
+  if (current && $('watchView').classList.contains('show')) { renderActions(); renderComments(); } else renderHome();
+}
+function renderAcct() {
+  const box = $('acct');
+  if (!me) {
+    box.innerHTML = '<button class="login-btn" type="button" onclick="openLogin()">로그인</button>';
+    $('cMe').textContent = '?'; $('cMe').style.background = '#3a4166';
+    return;
+  }
+  const c = colorFor(me);
+  box.innerHTML = `<button class="avatar-btn" type="button" style="background:${c}">${esc(me[0])}</button>
+    <div class="acct-menu"><div class="big" style="background:${c}">${esc(me[0])}</div><b>${esc(me)}</b><small>후튜브 계정</small><button class="btn" type="button" onclick="logout()">로그아웃</button></div>`;
+  box.querySelector('.avatar-btn').onclick = e => { e.stopPropagation(); box.querySelector('.acct-menu').classList.toggle('show'); };
+  $('cMe').textContent = me[0]; $('cMe').style.background = c;
+}
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('lgId').value.trim(), pw = $('lgPw').value;
+  if (ACCOUNTS[id] !== undefined && ACCOUNTS[id] === pw) {
+    me = id; localStorage.setItem('hoogle_user', id);
+    const cb = afterLogin; $('loginModal').classList.remove('show'); afterLogin = null;
+    renderAcct(); refreshAll(); if (cb) cb();
+  } else { $('lgErr').textContent = '아이디 또는 비밀번호가 올바르지 않습니다.'; }
+});
+document.addEventListener('click', () => document.querySelectorAll('.acct-menu.show').forEach(m => m.classList.remove('show')));
+renderAcct();
+if (innerWidth <= 760) $('side').classList.add('hide');
+renderHome();
+const hm = location.hash.match(/v=([A-Za-z0-9_-]{11})/);
+if (hm) openVideo(hm[1]);
+</script>
+</body>
+</html>
